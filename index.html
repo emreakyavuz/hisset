@@ -28,98 +28,95 @@
     body {
       margin: 0;
       min-height: 100dvh;
-      background: radial-gradient(circle at 50% 20%, #171c2c 0%, var(--bg) 70%);
+      background: radial-gradient(circle at 50% 15%, #171c2c 0%, var(--bg) 72%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 24px);
-      overflow: hidden;
+      gap: 12px;
+      padding: calc(env(safe-area-inset-top, 14px) + 8px) 16px calc(env(safe-area-inset-bottom, 16px) + 8px);
+      overflow-x: hidden;
     }
 
     header {
-      text-align: center;
-      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     header h1 {
-      font-size: 15px;
-      font-weight: 500;
-      letter-spacing: 0.12em;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--muted);
       margin: 0;
     }
 
     .role-switcher {
-      margin-top: 10px;
       display: inline-flex;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 3px;
+      padding: 2px;
     }
 
     .role-btn {
       background: transparent;
       border: none;
       color: var(--muted);
-      font-size: 12px;
-      padding: 6px 14px;
+      font-size: 11px;
+      padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.2s ease;
     }
 
     .role-btn.active {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.15);
       color: #fff;
       font-weight: 600;
     }
 
+    /* Durum Kartları */
     .cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin: 16px 0;
+      gap: 10px;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 18px 14px;
+      border-radius: 20px;
+      padding: 14px 12px;
       text-align: center;
       backdrop-filter: blur(12px);
-      transition: transform 0.3s ease, border-color 0.3s ease;
-    }
-
-    .card.online {
-      border-color: rgba(192, 132, 252, 0.45);
+      transition: border-color 0.3s ease;
     }
 
     .avatar {
-      width: 48px;
-      height: 48px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
-      margin: 0 auto 10px;
+      margin: 0 auto 8px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 22px;
+      font-size: 19px;
       background: rgba(255, 255, 255, 0.08);
       position: relative;
     }
 
     .dot {
-      width: 10px;
-      height: 10px;
+      width: 9px;
+      height: 9px;
       border-radius: 50%;
       background: #4b5563;
       position: absolute;
-      bottom: 1px;
-      right: 1px;
+      bottom: 0;
+      right: 0;
       border: 2px solid var(--bg);
     }
 
@@ -129,38 +126,182 @@
     }
 
     .name {
-      font-size: 13px;
+      font-size: 12px;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 4px;
     }
 
     .status-text {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
-      min-height: 40px;
+      min-height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
-      line-height: 1.3;
+      line-height: 1.28;
+      word-break: break-word;
     }
 
     .time-text {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
-    .sync-zone {
+    /* Serbest Metin Girişi */
+    .custom-status-box {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 6px 6px 6px 12px;
+      align-items: center;
+    }
+
+    .custom-status-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-size: 13px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .custom-status-box input::placeholder {
+      color: #6b7280;
+    }
+
+    .send-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+    }
+
+    .send-btn:active {
+      transform: scale(0.96);
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    /* Son Yazılan Kişisel Durumlar */
+    .recent-chips {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .recent-chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #d1d5db;
+      font-size: 11px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip:active {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    /* El Yazısı Kanvas Alanı */
+    .handwriting-panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 12px 12px;
       display: flex;
       flex-direction: column;
+      gap: 8px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel-tools {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: none;
+      color: var(--text);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .mini-btn.primary {
+      background: rgba(192, 132, 252, 0.25);
+      color: #f3e8ff;
+      font-weight: 600;
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pad-box {
+      position: relative;
+      height: 112px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .pad-tag {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Ortak Dokunma Halkası */
+    .sync-zone {
+      display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
+      padding: 4px 0;
     }
 
     .pulse-ring {
-      width: 168px;
-      height: 168px;
+      width: 118px;
+      height: 118px;
       border-radius: 50%;
       background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 70%);
       border: 1.5px solid rgba(255, 255, 255, 0.16);
@@ -169,113 +310,120 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      position: relative;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+      transition: transform 0.25s ease, box-shadow 0.4s ease, border-color 0.4s ease;
     }
 
     .pulse-ring.holding {
-      transform: scale(0.94);
+      transform: scale(0.95);
       border-color: var(--accent-1);
-      box-shadow: 0 0 35px rgba(96, 165, 250, 0.35);
+      box-shadow: 0 0 28px rgba(96, 165, 250, 0.35);
     }
 
     .pulse-ring.partner-holding {
       border-color: var(--accent-2);
-      box-shadow: 0 0 35px rgba(244, 114, 182, 0.35);
+      box-shadow: 0 0 28px rgba(244, 114, 182, 0.35);
     }
 
     .pulse-ring.together {
-      transform: scale(1.06);
+      transform: scale(1.05);
       border-color: #fff;
       background: radial-gradient(circle, rgba(192, 132, 252, 0.38) 0%, rgba(244, 114, 182, 0.15) 70%);
-      box-shadow: 0 0 60px rgba(192, 132, 252, 0.75), inset 0 0 25px rgba(255,255,255,0.3);
+      box-shadow: 0 0 48px rgba(192, 132, 252, 0.75);
       animation: heartbeat 1.4s infinite ease-in-out;
     }
 
     @keyframes heartbeat {
-      0%, 100% { transform: scale(1.05); }
-      50% { transform: scale(1.11); }
+      0%, 100% { transform: scale(1.04); }
+      50% { transform: scale(1.09); }
     }
 
     .ring-icon {
-      font-size: 32px;
-      margin-bottom: 6px;
+      font-size: 24px;
+      margin-bottom: 4px;
     }
 
     .ring-label {
-      font-size: 12px;
+      font-size: 10px;
       color: var(--muted);
       text-align: center;
-      max-width: 120px;
-      line-height: 1.3;
+      max-width: 92px;
+      line-height: 1.25;
     }
 
     .together .ring-label {
       color: #fff;
       font-weight: 600;
     }
-
-    .quick-actions {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-    }
-
-    .action-btn {
-      background: var(--card);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 12px 10px;
-      border-radius: 14px;
-      font-size: 13px;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-    }
-
-    .action-btn:active {
-      transform: scale(0.97);
-      background: rgba(255, 255, 255, 0.14);
-    }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>Aynı Anda Buradayız</h1>
+    <h1>Yanındayım</h1>
     <div class="role-switcher">
-      <button class="role-btn" id="btn-p1" onclick="setRole('p1')">Ben: Emre</button>
-      <button class="role-btn" id="btn-p2" onclick="setRole('p2')">Ben: Aleyna</button>
+      <button class="role-btn" id="btn-p1" onclick="setRole('p1')">Emre</button>
+      <button class="role-btn" id="btn-p2" onclick="setRole('p2')">Aleyna</button>
     </div>
   </header>
 
   <section class="cards">
-    <div class="card" id="card-p1">
+    <div class="card">
       <div class="avatar">🌙<span class="dot" id="dot-p1"></span></div>
-      <div class="name" id="name-p1">Emre</div>
+      <div class="name">Emre</div>
       <div class="status-text" id="status-p1">Yükleniyor...</div>
       <div class="time-text" id="time-p1">—</div>
     </div>
 
-    <div class="card" id="card-p2">
+    <div class="card">
       <div class="avatar">✨<span class="dot" id="dot-p2"></span></div>
-      <div class="name" id="name-p2">Aleyna</div>
+      <div class="name">Aleyna</div>
       <div class="status-text" id="status-p2">Yükleniyor...</div>
       <div class="time-text" id="time-p2">—</div>
     </div>
   </section>
 
-  <section class="sync-zone">
-    <div class="pulse-ring" id="touchRing">
-      <div class="ring-icon" id="ringIcon">🤍</div>
-      <div class="ring-label" id="ringLabel">Hissetmek için basılı tut</div>
+  <!-- Kendi Cümleni Yaz -->
+  <section class="custom-status-box">
+    <input
+      type="text"
+      id="customStatusInput"
+      maxlength="60"
+      placeholder="O an ne yaptığını veya içinden geçeni yaz..."
+      onkeydown="if(event.key==='Enter') submitCustomStatus()"
+    />
+    <button class="send-btn" onclick="submitCustomStatus()">Gönder</button>
+  </section>
+
+  <!-- Son Kendi Yazdıkların (Tek Dokunuşla Tekrar Kullan) -->
+  <section class="recent-chips" id="recentChips"></section>
+
+  <!-- El Yazısı Kanvası (Benim Yazdığım / Karşıdan Gelen) -->
+  <section class="handwriting-panel">
+    <div class="panel-header">
+      <span>✍️ El Yazısı Notu</span>
+      <div class="panel-tools">
+        <button class="mini-btn" onclick="clearMyPad()">Temizle</button>
+        <button class="mini-btn primary" onclick="sendHandwriting()">Gönder</button>
+      </div>
+    </div>
+    <div class="canvas-grid">
+      <div class="pad-box">
+        <span class="pad-tag">Sen yaz</span>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+      <div class="pad-box">
+        <span class="pad-tag" id="receivedTag">Gelen not</span>
+        <canvas id="viewCanvas"></canvas>
+      </div>
     </div>
   </section>
 
-  <section class="quick-actions">
-    <button class="action-btn" onclick="updateStatus('☕ Kahve içiyorum')">☕ Kahve içiyorum</button>
-    <button class="action-btn" onclick="updateStatus('💻 Odak modundayım')">💻 Odak modundayım</button>
-    <button class="action-btn" onclick="updateStatus('🚶‍♂️ Yoldayım')">🚶‍♂️ Yoldayım</button>
-    <button class="action-btn" onclick="updateStatus('💭 Seni özledim')">💭 Seni özledim</button>
+  <!-- Aynı Anda Basılı Tutma Halkası -->
+  <section class="sync-zone">
+    <div class="pulse-ring" id="touchRing">
+      <div class="ring-icon" id="ringIcon">🤍</div>
+      <div class="ring-label" id="ringLabel">Basılı tut</div>
+    </div>
   </section>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -303,30 +451,181 @@
       localStorage.setItem("my_role", role);
       document.getElementById("btn-p1").classList.toggle("active", role === "p1");
       document.getElementById("btn-p2").classList.toggle("active", role === "p2");
-    }
-    setRole(myRole);
-
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("role")) setRole(params.get("role"));
-    if (params.get("status")) {
-      const map = {
-        kahve: "☕ Kahve içiyorum",
-        odak: "💻 Odak modundayım",
-        yol: "🚶‍♂️ Yoldayım",
-        ozledim: "💭 Seni özledim"
-      };
-      const text = map[params.get("status")] || params.get("status");
-      updateStatus(text);
+      document.getElementById("receivedTag").textContent =
+        role === "p1" ? "Aleyna'dan" : "Emre'den";
+      renderRecentChips();
     }
 
-    function updateStatus(text) {
+    // Son kullanılan özel metinler
+    function getRecentList() {
+      try {
+        return JSON.parse(localStorage.getItem("custom_statuses_" + myRole) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecentStatus(text) {
+      const list = getRecentList().filter((item) => item !== text);
+      list.unshift(text);
+      localStorage.setItem("custom_statuses_" + myRole, JSON.stringify(list.slice(0, 6)));
+      renderRecentChips();
+    }
+
+    function renderRecentChips() {
+      const container = document.getElementById("recentChips");
+      const list = getRecentList();
+      container.innerHTML = "";
+      list.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = item;
+        btn.onclick = () => updateStatus(item, false);
+        container.appendChild(btn);
+      });
+    }
+
+    function updateStatus(text, saveToHistory = true) {
+      const clean = (text || "").trim();
+      if (!clean) return;
       roomRef.child(myRole).update({
-        status: text,
+        status: clean,
         updatedAt: Date.now()
       });
+      if (saveToHistory) saveRecentStatus(clean);
       if (navigator.vibrate) navigator.vibrate(25);
     }
 
+    function submitCustomStatus() {
+      const input = document.getElementById("customStatusInput");
+      if (!input.value.trim()) return;
+      updateStatus(input.value, true);
+      input.value = "";
+    }
+
+    // El Yazısı Kanvas Kurulumu (DPR uyumlu)
+    const drawCanvas = document.getElementById("drawCanvas");
+    const viewCanvas = document.getElementById("viewCanvas");
+    const drawCtx = drawCanvas.getContext("2d");
+    const viewCtx = viewCanvas.getContext("2d");
+
+    let strokes = [];
+    let currentStroke = [];
+    let isDrawing = false;
+
+    function setupCanvas(canvas, ctx) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3.2;
+      ctx.strokeStyle = "#f9fafb";
+    }
+
+    function resizeAllCanvases() {
+      setupCanvas(drawCanvas, drawCtx);
+      setupCanvas(viewCanvas, viewCtx);
+      redrawMyPad();
+      if (lastPartnerHandwriting) {
+        renderStrokesToView(lastPartnerHandwriting.strokes || []);
+      }
+    }
+
+    function redrawMyPad() {
+      const rect = drawCanvas.getBoundingClientRect();
+      drawCtx.clearRect(0, 0, rect.width, rect.height);
+      drawCtx.strokeStyle = "#93c5fd";
+      [...strokes, currentStroke].forEach((pts) => {
+        if (!pts || pts.length === 0) return;
+        drawCtx.beginPath();
+        drawCtx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          drawCtx.lineTo(pts[i].x, pts[i].y);
+        }
+        drawCtx.stroke();
+      });
+    }
+
+    function getRelativePos(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height
+      };
+    }
+
+    drawCanvas.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      drawCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pos = getRelativePos(e, drawCanvas);
+      currentStroke = [pos];
+      redrawMyPad();
+    });
+
+    drawCanvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      const pos = getRelativePos(e, drawCanvas);
+      currentStroke.push(pos);
+      redrawMyPad();
+    });
+
+    function finishStroke() {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (currentStroke.length > 0) {
+        strokes.push(currentStroke);
+      }
+      currentStroke = [];
+      redrawMyPad();
+    }
+
+    drawCanvas.addEventListener("pointerup", finishStroke);
+    drawCanvas.addEventListener("pointercancel", finishStroke);
+
+    function clearMyPad() {
+      strokes = [];
+      currentStroke = [];
+      redrawMyPad();
+    }
+
+    function sendHandwriting() {
+      if (!strokes.length) return;
+      roomRef.child(myRole).child("handwriting").set({
+        strokes: strokes,
+        sentAt: Date.now()
+      });
+      if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
+      clearMyPad();
+    }
+
+    // Gelen el yazısını çiz
+    let lastPartnerSentAt = null;
+    let lastPartnerHandwriting = null;
+
+    function renderStrokesToView(normalizedStrokes) {
+      const rect = viewCanvas.getBoundingClientRect();
+      viewCtx.clearRect(0, 0, rect.width, rect.height);
+      viewCtx.strokeStyle = "#f472b6";
+      viewCtx.lineWidth = 3.2;
+      viewCtx.lineCap = "round";
+      viewCtx.lineJoin = "round";
+
+      normalizedStrokes.forEach((pts) => {
+        if (!pts || pts.length === 0) return;
+        viewCtx.beginPath();
+        viewCtx.moveTo(pts[0].x * rect.width, pts[0].y * rect.height);
+        for (let i = 1; i < pts.length; i++) {
+          viewCtx.lineTo(pts[i].x * rect.width, pts[i].y * rect.height);
+        }
+        viewCtx.stroke();
+      });
+    }
+
+    // Ortak Armoni Sesi
     let audioCtx = null;
     let osc1 = null, osc2 = null, gainNode = null;
 
@@ -399,6 +698,10 @@
 
     let syncInterval = null;
 
+    setRole(myRole);
+    resizeAllCanvases();
+    window.addEventListener("resize", resizeAllCanvases);
+
     roomRef.on("value", (snap) => {
       const data = snap.val() || {};
       const p1 = data.p1 || {};
@@ -414,6 +717,15 @@
 
       const partner = myRole === "p1" ? p2 : p1;
       const me = myRole === "p1" ? p1 : p2;
+
+      if (partner.handwriting && partner.handwriting.strokes) {
+        lastPartnerHandwriting = partner.handwriting;
+        renderStrokesToView(partner.handwriting.strokes);
+        if (lastPartnerSentAt && partner.handwriting.sentAt !== lastPartnerSentAt && navigator.vibrate) {
+          navigator.vibrate([35, 35, 35]);
+        }
+        lastPartnerSentAt = partner.handwriting.sentAt;
+      }
 
       const bothHolding = Boolean(p1.holding && p2.holding);
 
@@ -437,13 +749,13 @@
         }
         if (partner.holding) {
           document.getElementById("ringIcon").textContent = "💗";
-          document.getElementById("ringLabel").textContent = "Şu an dokunuyor, sen de basılı tut";
+          document.getElementById("ringLabel").textContent = "Dokunuyor, sen de tut";
         } else if (me.holding) {
           document.getElementById("ringIcon").textContent = "🫧";
-          document.getElementById("ringLabel").textContent = "Bağlantı bekleniyor...";
+          document.getElementById("ringLabel").textContent = "Bekleniyor...";
         } else {
           document.getElementById("ringIcon").textContent = "🤍";
-          document.getElementById("ringLabel").textContent = "Hissetmek için basılı tut";
+          document.getElementById("ringLabel").textContent = "Basılı tut";
         }
       }
     });
