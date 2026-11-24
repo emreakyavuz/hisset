@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Yanındayım" />
+  <title>Yanındayım — Ambient Presence</title>
+  <style>
+    :root {
+      --bg: #0b0d13;
+      --card: rgba(255, 255, 255, 0.05);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent-1: #60a5fa;
+      --accent-2: #f472b6;
+      --sync-glow: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 20%, #171c2c 0%, var(--bg) 70%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: env(safe-area-inset-top, 20px) 20px env(safe-area-inset-bottom, 24px);
+      overflow: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding-top: 12px;
+    }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .role-switcher {
+      margin-top: 10px;
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .role-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .role-btn.active {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px 14px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .card.online {
+      border-color: rgba(192, 132, 252, 0.45);
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #4b5563;
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      border: 2px solid var(--bg);
+    }
+
+    .dot.active {
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    .name {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .status-text {
+      font-size: 15px;
+      font-weight: 600;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.3;
+    }
+
+    .time-text {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .sync-zone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .pulse-ring {
+      width: 168px;
+      height: 168px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 70%);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.4s ease;
+    }
+
+    .pulse-ring.holding {
+      transform: scale(0.94);
+      border-color: var(--accent-1);
+      box-shadow: 0 0 35px rgba(96, 165, 250, 0.35);
+    }
+
+    .pulse-ring.partner-holding {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 35px rgba(244, 114, 182, 0.35);
+    }
+
+    .pulse-ring.together {
+      transform: scale(1.06);
+      border-color: #fff;
+      background: radial-gradient(circle, rgba(192, 132, 252, 0.38) 0%, rgba(244, 114, 182, 0.15) 70%);
+      box-shadow: 0 0 60px rgba(192, 132, 252, 0.75), inset 0 0 25px rgba(255,255,255,0.3);
+      animation: heartbeat 1.4s infinite ease-in-out;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1.05); }
+      50% { transform: scale(1.11); }
+    }
+
+    .ring-icon {
+      font-size: 32px;
+      margin-bottom: 6px;
+    }
+
+    .ring-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 120px;
+      line-height: 1.3;
+    }
+
+    .together .ring-label {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .quick-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .action-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 10px;
+      border-radius: 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .action-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Aynı Anda Buradayız</h1>
+    <div class="role-switcher">
+      <button class="role-btn" id="btn-p1" onclick="setRole('p1')">Ben: Emre</button>
+      <button class="role-btn" id="btn-p2" onclick="setRole('p2')">Ben: Aleyna</button>
+    </div>
+  </header>
+
+  <section class="cards">
+    <div class="card" id="card-p1">
+      <div class="avatar">🌙<span class="dot" id="dot-p1"></span></div>
+      <div class="name" id="name-p1">Emre</div>
+      <div class="status-text" id="status-p1">Yükleniyor...</div>
+      <div class="time-text" id="time-p1">—</div>
+    </div>
+
+    <div class="card" id="card-p2">
+      <div class="avatar">✨<span class="dot" id="dot-p2"></span></div>
+      <div class="name" id="name-p2">Aleyna</div>
+      <div class="status-text" id="status-p2">Yükleniyor...</div>
+      <div class="time-text" id="time-p2">—</div>
+    </div>
+  </section>
+
+  <section class="sync-zone">
+    <div class="pulse-ring" id="touchRing">
+      <div class="ring-icon" id="ringIcon">🤍</div>
+      <div class="ring-label" id="ringLabel">Hissetmek için basılı tut</div>
+    </div>
+  </section>
+
+  <section class="quick-actions">
+    <button class="action-btn" onclick="updateStatus('☕ Kahve içiyorum')">☕ Kahve içiyorum</button>
+    <button class="action-btn" onclick="updateStatus('💻 Odak modundayım')">💻 Odak modundayım</button>
+    <button class="action-btn" onclick="updateStatus('🚶‍♂️ Yoldayım')">🚶‍♂️ Yoldayım</button>
+    <button class="action-btn" onclick="updateStatus('💭 Seni özledim')">💭 Seni özledim</button>
+  </section>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "API_KEY_BURAYA",
+      authDomain: "walkie-d4bb5.firebaseapp.com",
+      databaseURL: "https://walkie-d4bb5-default-rtdb.firebaseio.com/",
+      projectId: "walkie-d4bb5",
+      storageBucket: "walkie-d4bb5.appspot.com",
+      messagingSenderId: "SENDER_ID_BURAYA",
+      appId: "APP_ID_BURAYA"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+    const roomRef = db.ref("presence_room");
+
+    let myRole = localStorage.getItem("my_role") || "p1";
+
+    function setRole(role) {
+      myRole = role;
+      localStorage.setItem("my_role", role);
+      document.getElementById("btn-p1").classList.toggle("active", role === "p1");
+      document.getElementById("btn-p2").classList.toggle("active", role === "p2");
+    }
+    setRole(myRole);
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("role")) setRole(params.get("role"));
+    if (params.get("status")) {
+      const map = {
+        kahve: "☕ Kahve içiyorum",
+        odak: "💻 Odak modundayım",
+        yol: "🚶‍♂️ Yoldayım",
+        ozledim: "💭 Seni özledim"
+      };
+      const text = map[params.get("status")] || params.get("status");
+      updateStatus(text);
+    }
+
+    function updateStatus(text) {
+      roomRef.child(myRole).update({
+        status: text,
+        updatedAt: Date.now()
+      });
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+
+    let audioCtx = null;
+    let osc1 = null, osc2 = null, gainNode = null;
+
+    function startAmbientChord() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      if (osc1) return;
+
+      osc1 = audioCtx.createOscillator();
+      osc2 = audioCtx.createOscillator();
+      gainNode = audioCtx.createGain();
+
+      osc1.type = "sine";
+      osc2.type = "triangle";
+      osc1.frequency.setValueAtTime(261.63, audioCtx.currentTime);
+      osc2.frequency.setValueAtTime(329.63, audioCtx.currentTime);
+
+      gainNode.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.6);
+
+      osc1.connect(gainNode);
+      osc2.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc1.start();
+      osc2.start();
+    }
+
+    function stopAmbientChord() {
+      if (!osc1 || !gainNode) return;
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.3);
+      setTimeout(() => {
+        if (osc1) { osc1.stop(); osc1.disconnect(); osc1 = null; }
+        if (osc2) { osc2.stop(); osc2.disconnect(); osc2 = null; }
+      }, 320);
+    }
+
+    const ring = document.getElementById("touchRing");
+    let isHolding = false;
+
+    function setHolding(state) {
+      if (isHolding === state) return;
+      isHolding = state;
+      roomRef.child(myRole).update({
+        holding: state,
+        lastSeen: Date.now()
+      });
+    }
+
+    ring.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      setHolding(true);
+    });
+    window.addEventListener("pointerup", () => setHolding(false));
+    window.addEventListener("pointercancel", () => setHolding(false));
+
+    window.addEventListener("beforeunload", () => {
+      roomRef.child(myRole).update({ holding: false });
+    });
+
+    function timeAgo(ts) {
+      if (!ts) return "Henüz güncellenmedi";
+      const diff = Math.floor((Date.now() - ts) / 60000);
+      if (diff < 1) return "Az önce";
+      if (diff < 60) return `${diff} dk önce`;
+      const hrs = Math.floor(diff / 60);
+      if (hrs < 24) return `${hrs} sa önce`;
+      return `${Math.floor(hrs / 24)} gün önce`;
+    }
+
+    let syncInterval = null;
+
+    roomRef.on("value", (snap) => {
+      const data = snap.val() || {};
+      const p1 = data.p1 || {};
+      const p2 = data.p2 || {};
+
+      document.getElementById("status-p1").textContent = p1.status || "Sessizce burada";
+      document.getElementById("time-p1").textContent = timeAgo(p1.updatedAt);
+      document.getElementById("dot-p1").classList.toggle("active", Boolean(p1.holding));
+
+      document.getElementById("status-p2").textContent = p2.status || "Sessizce burada";
+      document.getElementById("time-p2").textContent = timeAgo(p2.updatedAt);
+      document.getElementById("dot-p2").classList.toggle("active", Boolean(p2.holding));
+
+      const partner = myRole === "p1" ? p2 : p1;
+      const me = myRole === "p1" ? p1 : p2;
+
+      const bothHolding = Boolean(p1.holding && p2.holding);
+
+      ring.classList.toggle("holding", Boolean(me.holding) && !bothHolding);
+      ring.classList.toggle("partner-holding", Boolean(partner.holding) && !bothHolding);
+      ring.classList.toggle("together", bothHolding);
+
+      if (bothHolding) {
+        document.getElementById("ringIcon").textContent = "💜";
+        document.getElementById("ringLabel").textContent = "Aynı anda buradasınız";
+        startAmbientChord();
+        if (!syncInterval && navigator.vibrate) {
+          navigator.vibrate([80, 120, 80]);
+          syncInterval = setInterval(() => navigator.vibrate([80, 120, 80]), 1400);
+        }
+      } else {
+        stopAmbientChord();
+        if (syncInterval) {
+          clearInterval(syncInterval);
+          syncInterval = null;
+        }
+        if (partner.holding) {
+          document.getElementById("ringIcon").textContent = "💗";
+          document.getElementById("ringLabel").textContent = "Şu an dokunuyor, sen de basılı tut";
+        } else if (me.holding) {
+          document.getElementById("ringIcon").textContent = "🫧";
+          document.getElementById("ringLabel").textContent = "Bağlantı bekleniyor...";
+        } else {
+          document.getElementById("ringIcon").textContent = "🤍";
+          document.getElementById("ringLabel").textContent = "Hissetmek için basılı tut";
+        }
+      }
+    });
+  </script>
+</body>
+</html>
