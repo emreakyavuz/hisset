@@ -79,7 +79,6 @@
       font-weight: 600;
     }
 
-    /* Durum Kartları */
     .cards {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -148,7 +147,6 @@
       margin-top: 4px;
     }
 
-    /* Serbest Metin Girişi */
     .custom-status-box {
       display: flex;
       gap: 8px;
@@ -191,7 +189,6 @@
       background: rgba(255, 255, 255, 0.24);
     }
 
-    /* Son Yazılan Kişisel Durumlar */
     .recent-chips {
       display: flex;
       gap: 6px;
@@ -219,7 +216,6 @@
       background: rgba(255, 255, 255, 0.14);
     }
 
-    /* El Yazısı Kanvas Alanı */
     .handwriting-panel {
       background: var(--card);
       border: 1px solid var(--border);
@@ -291,7 +287,6 @@
       touch-action: none;
     }
 
-    /* Ortak Dokunma Halkası */
     .sync-zone {
       display: flex;
       align-items: center;
@@ -382,7 +377,6 @@
     </div>
   </section>
 
-  <!-- Kendi Cümleni Yaz -->
   <section class="custom-status-box">
     <input
       type="text"
@@ -394,10 +388,8 @@
     <button class="send-btn" onclick="submitCustomStatus()">Gönder</button>
   </section>
 
-  <!-- Son Kendi Yazdıkların (Tek Dokunuşla Tekrar Kullan) -->
   <section class="recent-chips" id="recentChips"></section>
 
-  <!-- El Yazısı Kanvası (Benim Yazdığım / Karşıdan Gelen) -->
   <section class="handwriting-panel">
     <div class="panel-header">
       <span>✍️ El Yazısı Notu</span>
@@ -418,7 +410,6 @@
     </div>
   </section>
 
-  <!-- Aynı Anda Basılı Tutma Halkası -->
   <section class="sync-zone">
     <div class="pulse-ring" id="touchRing">
       <div class="ring-icon" id="ringIcon">🤍</div>
@@ -427,24 +418,27 @@
   </section>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     const firebaseConfig = {
-      apiKey: "API_KEY_BURAYA",
+      apiKey: "AIzaSyDQSqaZipG7P-iTHFI5rVXa0hrx3U5S9Ek",
       authDomain: "walkie-d4bb5.firebaseapp.com",
       databaseURL: "https://walkie-d4bb5-default-rtdb.firebaseio.com/",
       projectId: "walkie-d4bb5",
       storageBucket: "walkie-d4bb5.appspot.com",
-      messagingSenderId: "SENDER_ID_BURAYA",
-      appId: "APP_ID_BURAYA"
+      messagingSenderId: "34276114754",
+      appId: "1:34276114754:web:f32142f22d43d24b9988db"
     };
 
     firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
     const db = firebase.database();
     const roomRef = db.ref("presence_room");
 
     let myRole = localStorage.getItem("my_role") || "p1";
+    let isAuthReady = false;
 
     function setRole(role) {
       myRole = role;
@@ -456,7 +450,6 @@
       renderRecentChips();
     }
 
-    // Son kullanılan özel metinler
     function getRecentList() {
       try {
         return JSON.parse(localStorage.getItem("custom_statuses_" + myRole) || "[]");
@@ -487,7 +480,7 @@
 
     function updateStatus(text, saveToHistory = true) {
       const clean = (text || "").trim();
-      if (!clean) return;
+      if (!clean || !isAuthReady) return;
       roomRef.child(myRole).update({
         status: clean,
         updatedAt: Date.now()
@@ -503,7 +496,6 @@
       input.value = "";
     }
 
-    // El Yazısı Kanvas Kurulumu (DPR uyumlu)
     const drawCanvas = document.getElementById("drawCanvas");
     const viewCanvas = document.getElementById("viewCanvas");
     const drawCtx = drawCanvas.getContext("2d");
@@ -541,9 +533,9 @@
       [...strokes, currentStroke].forEach((pts) => {
         if (!pts || pts.length === 0) return;
         drawCtx.beginPath();
-        drawCtx.moveTo(pts[0].x, pts[0].y);
+        drawCtx.moveTo(pts[0].x * rect.width, pts[0].y * rect.height);
         for (let i = 1; i < pts.length; i++) {
-          drawCtx.lineTo(pts[i].x, pts[i].y);
+          drawCtx.lineTo(pts[i].x * rect.width, pts[i].y * rect.height);
         }
         drawCtx.stroke();
       });
@@ -593,7 +585,7 @@
     }
 
     function sendHandwriting() {
-      if (!strokes.length) return;
+      if (!strokes.length || !isAuthReady) return;
       roomRef.child(myRole).child("handwriting").set({
         strokes: strokes,
         sentAt: Date.now()
@@ -602,7 +594,6 @@
       clearMyPad();
     }
 
-    // Gelen el yazısını çiz
     let lastPartnerSentAt = null;
     let lastPartnerHandwriting = null;
 
@@ -625,7 +616,6 @@
       });
     }
 
-    // Ortak Armoni Sesi
     let audioCtx = null;
     let osc1 = null, osc2 = null, gainNode = null;
 
@@ -667,7 +657,7 @@
     let isHolding = false;
 
     function setHolding(state) {
-      if (isHolding === state) return;
+      if (isHolding === state || !isAuthReady) return;
       isHolding = state;
       roomRef.child(myRole).update({
         holding: state,
@@ -683,7 +673,7 @@
     window.addEventListener("pointercancel", () => setHolding(false));
 
     window.addEventListener("beforeunload", () => {
-      roomRef.child(myRole).update({ holding: false });
+      if (isAuthReady) roomRef.child(myRole).update({ holding: false });
     });
 
     function timeAgo(ts) {
@@ -702,63 +692,78 @@
     resizeAllCanvases();
     window.addEventListener("resize", resizeAllCanvases);
 
-    roomRef.on("value", (snap) => {
-      const data = snap.val() || {};
-      const p1 = data.p1 || {};
-      const p2 = data.p2 || {};
+    function startRoomListener() {
+      roomRef.on("value", (snap) => {
+        const data = snap.val() || {};
+        const p1 = data.p1 || {};
+        const p2 = data.p2 || {};
 
-      document.getElementById("status-p1").textContent = p1.status || "Sessizce burada";
-      document.getElementById("time-p1").textContent = timeAgo(p1.updatedAt);
-      document.getElementById("dot-p1").classList.toggle("active", Boolean(p1.holding));
+        document.getElementById("status-p1").textContent = p1.status || "Sessizce burada";
+        document.getElementById("time-p1").textContent = timeAgo(p1.updatedAt);
+        document.getElementById("dot-p1").classList.toggle("active", Boolean(p1.holding));
 
-      document.getElementById("status-p2").textContent = p2.status || "Sessizce burada";
-      document.getElementById("time-p2").textContent = timeAgo(p2.updatedAt);
-      document.getElementById("dot-p2").classList.toggle("active", Boolean(p2.holding));
+        document.getElementById("status-p2").textContent = p2.status || "Sessizce burada";
+        document.getElementById("time-p2").textContent = timeAgo(p2.updatedAt);
+        document.getElementById("dot-p2").classList.toggle("active", Boolean(p2.holding));
 
-      const partner = myRole === "p1" ? p2 : p1;
-      const me = myRole === "p1" ? p1 : p2;
+        const partner = myRole === "p1" ? p2 : p1;
+        const me = myRole === "p1" ? p1 : p2;
 
-      if (partner.handwriting && partner.handwriting.strokes) {
-        lastPartnerHandwriting = partner.handwriting;
-        renderStrokesToView(partner.handwriting.strokes);
-        if (lastPartnerSentAt && partner.handwriting.sentAt !== lastPartnerSentAt && navigator.vibrate) {
-          navigator.vibrate([35, 35, 35]);
+        if (partner.handwriting && partner.handwriting.strokes) {
+          lastPartnerHandwriting = partner.handwriting;
+          renderStrokesToView(partner.handwriting.strokes);
+          if (lastPartnerSentAt && partner.handwriting.sentAt !== lastPartnerSentAt && navigator.vibrate) {
+            navigator.vibrate([35, 35, 35]);
+          }
+          lastPartnerSentAt = partner.handwriting.sentAt;
         }
-        lastPartnerSentAt = partner.handwriting.sentAt;
-      }
 
-      const bothHolding = Boolean(p1.holding && p2.holding);
+        const bothHolding = Boolean(p1.holding && p2.holding);
 
-      ring.classList.toggle("holding", Boolean(me.holding) && !bothHolding);
-      ring.classList.toggle("partner-holding", Boolean(partner.holding) && !bothHolding);
-      ring.classList.toggle("together", bothHolding);
+        ring.classList.toggle("holding", Boolean(me.holding) && !bothHolding);
+        ring.classList.toggle("partner-holding", Boolean(partner.holding) && !bothHolding);
+        ring.classList.toggle("together", bothHolding);
 
-      if (bothHolding) {
-        document.getElementById("ringIcon").textContent = "💜";
-        document.getElementById("ringLabel").textContent = "Aynı anda buradasınız";
-        startAmbientChord();
-        if (!syncInterval && navigator.vibrate) {
-          navigator.vibrate([80, 120, 80]);
-          syncInterval = setInterval(() => navigator.vibrate([80, 120, 80]), 1400);
-        }
-      } else {
-        stopAmbientChord();
-        if (syncInterval) {
-          clearInterval(syncInterval);
-          syncInterval = null;
-        }
-        if (partner.holding) {
-          document.getElementById("ringIcon").textContent = "💗";
-          document.getElementById("ringLabel").textContent = "Dokunuyor, sen de tut";
-        } else if (me.holding) {
-          document.getElementById("ringIcon").textContent = "🫧";
-          document.getElementById("ringLabel").textContent = "Bekleniyor...";
+        if (bothHolding) {
+          document.getElementById("ringIcon").textContent = "💜";
+          document.getElementById("ringLabel").textContent = "Aynı anda buradasınız";
+          startAmbientChord();
+          if (!syncInterval && navigator.vibrate) {
+            navigator.vibrate([80, 120, 80]);
+            syncInterval = setInterval(() => navigator.vibrate([80, 120, 80]), 1400);
+          }
         } else {
-          document.getElementById("ringIcon").textContent = "🤍";
-          document.getElementById("ringLabel").textContent = "Basılı tut";
+          stopAmbientChord();
+          if (syncInterval) {
+            clearInterval(syncInterval);
+            syncInterval = null;
+          }
+          if (partner.holding) {
+            document.getElementById("ringIcon").textContent = "💗";
+            document.getElementById("ringLabel").textContent = "Dokunuyor, sen de tut";
+          } else if (me.holding) {
+            document.getElementById("ringIcon").textContent = "🫧";
+            document.getElementById("ringLabel").textContent = "Bekleniyor...";
+          } else {
+            document.getElementById("ringIcon").textContent = "🤍";
+            document.getElementById("ringLabel").textContent = "Basılı tut";
+          }
         }
-      }
-    });
+      }, (err) => {
+        document.getElementById("status-p1").textContent = "Bağlantı reddedildi";
+        document.getElementById("status-p2").textContent = err?.code || "permission-denied";
+      });
+    }
+
+    auth.signInAnonymously()
+      .then(() => {
+        isAuthReady = true;
+        startRoomListener();
+      })
+      .catch((err) => {
+        document.getElementById("status-p1").textContent = "Auth hatası";
+        document.getElementById("status-p2").textContent = err?.code || "auth-failed";
+      });
   </script>
 </body>
 </html>
